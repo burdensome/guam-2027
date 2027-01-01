@@ -105,7 +105,22 @@ section.meal{display:grid;gap:10px}
 .views4 .view{font-size:13px;padding:8px 4px}
 .views5{grid-template-columns:repeat(5,1fr)}
 .views5 .view{font-size:11.5px;padding:8px 2px}
+.views6{grid-template-columns:repeat(6,1fr)}
+.views6 .view{font-size:10.5px;padding:8px 1px}
 .resvlist{display:grid;gap:8px}
+.expbar{background:var(--sea);color:var(--surface);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;line-height:1.5}
+.expbar b{font-size:17px}
+.exptbl{width:100%;border-collapse:collapse;margin-bottom:14px;font-size:13px}
+.exptbl th,.exptbl td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+.exptbl td.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.exptbl .cat{color:var(--muted);font-size:11px}
+.exppaid{color:#1a8f4c;font-size:11px}
+.expdue{color:#c2410c;font-size:11px}
+.expform{display:grid;grid-template-columns:70px 1fr 90px;gap:6px;margin:8px 0}
+.expform select,.expform input{font:inherit;font-size:13px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);min-width:0}
+.expadd{font:inherit;font-family:"Do Hyeon",sans-serif;font-size:15px;width:100%;padding:9px;border:0;border-radius:10px;background:var(--tang);color:var(--surface);cursor:pointer}
+.expdel{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:15px}
+.exphead{font-family:"Do Hyeon",sans-serif;font-size:16px;margin:16px 0 6px}
 .rchk{font:inherit;font-size:15px;line-height:1.35;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;width:100%}
 .rchk.on{background:var(--chosen-soft);border-color:var(--chosen);color:var(--chosen)}
 .rchk .memo{display:block;font-size:12px;color:var(--muted);margin-top:3px;font-weight:400}
@@ -307,14 +322,15 @@ function renderDay(i){
       <div class="stay">${STAYS[d.date]?("🛏 "+STAYS[d.date]):""}</div>
       <ul class="plan">${d.plan.map(p=>`<li>${md(p)}</li>`).join("")}</ul>
     </div>
-    <div class="views views5" role="tablist" aria-label="보기">
+    <div class="views views6" role="tablist" aria-label="보기">
       <button class="view" role="tab" data-v="resv" aria-selected="${view==="resv"}">📋 예약</button>
-      <button class="view" role="tab" data-v="our" aria-selected="${view==="our"}">📌 우리 일정</button>
+      <button class="view" role="tab" data-v="our" aria-selected="${view==="our"}">📌 일정</button>
+      <button class="view" role="tab" data-v="cost" aria-selected="${view==="cost"}">💰 경비</button>
       <button class="view" role="tab" data-v="prep" aria-selected="${view==="prep"}">🧳 준비물</button>
       <button class="view" role="tab" data-v="todo" aria-selected="${view==="todo"}">할 일</button>
       <button class="view" role="tab" data-v="food" aria-selected="${view==="food"}">먹을 곳</button>
     </div>
-    ${view==="resv" ? resvBody() : view==="our" ? renderOurPlan(d) : view==="prep" ? prepBody() : view==="todo" ? renderPlans(d) : `${picks[d.date+"#plan"]?`<p class="hint">고른 시간표: <b>${esc(picks[d.date+"#plan"])}</b> — 파란 카드가 그 동선이에요.</p>`:`<p class="hint">[할 일]에서 안을 고르면 그 동선의 식당이 파란색으로 표시돼요.</p>`}<div class="summary">${sumRows}</div>${secs}${cheapCoffee(d.date)}`}`;
+    ${view==="resv" ? resvBody() : view==="cost" ? costBody() : view==="our" ? renderOurPlan(d) : view==="prep" ? prepBody() : view==="todo" ? renderPlans(d) : `${picks[d.date+"#plan"]?`<p class="hint">고른 시간표: <b>${esc(picks[d.date+"#plan"])}</b> — 파란 카드가 그 동선이에요.</p>`:`<p class="hint">[할 일]에서 안을 고르면 그 동선의 식당이 파란색으로 표시돼요.</p>`}<div class="summary">${sumRows}</div>${secs}${cheapCoffee(d.date)}`}`;
 }
 
 const CHECKLIST = [{"title": "서류·예약", "items": [{"name": "여권 4명 (유효기간 6개월 이상)", "memo": ""}, {"name": "G-CNMI ETA 4명 승인 출력/캡처", "memo": ""}, {"name": "전자세관신고서(EDF)", "memo": ""}, {"name": "항공권·호텔·샌딩·렌터카 바우처", "memo": ""}, {"name": "국제운전면허증(IDP) + 국내 운전면허증", "memo": ""}, {"name": "여행자보험 가입", "memo": ""}, {"name": "해외결제 카드 + 달러 현금", "memo": ""}]}, {"title": "물놀이·해변", "items": [{"name": "수영복 4인 (여벌 포함)", "memo": ""}, {"name": "래시가드·수영모", "memo": ""}, {"name": "아쿠아슈즈", "memo": ""}, {"name": "물안경·아이 구명조끼/암링", "memo": ""}, {"name": "스노클링 장비 (현지 대여도 가능)", "memo": ""}, {"name": "모래놀이 장난감 (현지 구매도 가능)", "memo": ""}, {"name": "비치타월", "memo": ""}, {"name": "휴대폰 방수케이스·방수팩", "memo": ""}]}, {"title": "자외선·더위 대비", "items": [{"name": "선크림 (워터프루프) · 아이용 따로", "memo": ""}, {"name": "선글라스·챙 넓은 모자", "memo": ""}, {"name": "애프터선/알로에젤", "memo": ""}, {"name": "휴대용 선풍기·부채", "memo": ""}]}, {"title": "의류", "items": [{"name": "여름옷 (반팔·반바지) 넉넉히", "memo": ""}, {"name": "실내 에어컨 대비 얇은 긴팔·가디건", "memo": ""}, {"name": "샌들 + 운동화", "memo": ""}, {"name": "잠옷·속옷 여벌", "memo": ""}, {"name": "우비/작은 우산 (스콜 대비)", "memo": ""}]}, {"title": "전자·통신", "items": [{"name": "유심/이심 or 포켓와이파이", "memo": ""}, {"name": "멀티 어댑터 (미국 A타입)", "memo": ""}, {"name": "보조배터리·충전기·케이블", "memo": ""}, {"name": "차량용 충전기", "memo": ""}]}, {"title": "상비약·위생", "items": [{"name": "아이 해열제(타이레놀·부루펜)·감기약", "memo": ""}, {"name": "어른 상비약(소화제·진통제·지사제)", "memo": ""}, {"name": "멀미약·밴드·연고·상처 소독", "memo": ""}, {"name": "모기기피제 + 물린 데 바르는 약", "memo": ""}, {"name": "체온계·마스크·손소독제", "memo": ""}]}, {"title": "아이 용품", "items": [{"name": "아이 간식·물통(빨대컵)", "memo": ""}, {"name": "비행/차량용 태블릿·헤드폰·장난감", "memo": ""}, {"name": "아이 세면도구·칫솔", "memo": ""}, {"name": "여벌 옷 넉넉히 + 지퍼백(젖은 옷)", "memo": ""}, {"name": "목베개", "memo": ""}]}, {"title": "세면·기타", "items": [{"name": "세면도구 (호텔 비치 적을 수 있음)", "memo": ""}, {"name": "지퍼백·비닐봉투 (젖은 수영복)", "memo": ""}, {"name": "접이식 보조가방 (쇼핑·짐)", "memo": ""}, {"name": "빨래망·세탁세제 소량 (수영복 헹굼)", "memo": ""}, {"name": "상비 간편식 (컵라면·햇반·김)", "memo": ""}, {"name": "보온병", "memo": ""}]}];
@@ -344,6 +360,36 @@ function resvBody(){
         const k=c.title+"::"+it.name, on=!!done[k];
         return `<button class="rchk ${on?"on":""}" data-k="${esc(k)}" aria-pressed="${on}">${on?"✅":"⬜"} ${esc(it.name)}${it.memo?`<small class="memo">${esc(it.memo)}</small>`:""}</button>`;
       }).join("")}</div></section>`;}).join("");
+}
+const BUDGET = [
+  {cat:"항공", name:"대한항공 KE417/418 · 4인 왕복", amt:2040200, paid:true},
+  {cat:"숙소", name:"하얏트 리젠시 괌 3박", amt:974747, paid:true},
+  {cat:"숙소", name:"두짓비치 리조트 괌 4박", amt:1047025, paid:true},
+  {cat:"렌트", name:"스포티지 렌터카 선결제", amt:56000, paid:true},
+  {cat:"렌트", name:"스포티지 렌터카 잔금 $498(현지 결제)", amt:732000, paid:false},
+  {cat:"기타", name:"여권발급 수수료", amt:52000, paid:true},
+];
+const won = n => n.toLocaleString("ko-KR") + "원";
+const EXPCATS = ["식비","액티비티","쇼핑","교통","기타"];
+function costBody(){
+  const exp = store.get("guam-exp") || [];
+  const budgetSum = BUDGET.reduce((n,b)=>n+b.amt,0);
+  const paidSum = BUDGET.filter(b=>b.paid).reduce((n,b)=>n+b.amt,0);
+  const expSum = exp.reduce((n,e)=>n+(+e.amt||0),0);
+  const totalUsed = paidSum + expSum;
+  const bar = `<div class="expbar">💰 여행 총 예상 비용 <b>${won(budgetSum)}</b><br>· 결제 완료 ${won(paidSum)} · 현지 지출 ${won(expSum)}<br>· 현재까지 실제 사용 <b>${won(totalUsed)}</b> <span style="opacity:.8">(+ 잔금·현지결제 남음)</span></div>`;
+  const rows = BUDGET.map(b=>`<tr><td><span class="cat">${b.cat}</span><br>${esc(b.name)}</td><td class="amt">${won(b.amt)}<br><span class="${b.paid?"exppaid":"expdue"}">${b.paid?"완료":"예정"}</span></td></tr>`).join("");
+  const fixed = `<div class="exphead">📋 확정 결제 내역</div><table class="exptbl"><tbody>${rows}<tr><td><b>소계</b></td><td class="amt"><b>${won(budgetSum)}</b></td></tr></tbody></table>`;
+  const form = `<div class="exphead">➕ 현지 지출 추가 <span style="font-size:12px;color:var(--muted)">(이 폰에 저장)</span></div>
+    <div class="expform">
+      <select id="exp-cat">${EXPCATS.map(c=>`<option>${c}</option>`).join("")}</select>
+      <input id="exp-name" placeholder="내용 (예: 점심 식당)">
+      <input id="exp-amt" inputmode="numeric" placeholder="금액(원)">
+    </div>
+    <button class="expadd">지출 추가</button>`;
+  const expRows = exp.length ? exp.map((e,i)=>`<tr><td><span class="cat">${esc(e.cat)}</span><br>${esc(e.name||"-")}</td><td class="amt">${won(+e.amt||0)}</td><td style="width:28px"><button class="expdel" data-i="${i}">✕</button></td></tr>`).join("") : `<tr><td colspan="3" style="color:var(--muted)">아직 현지 지출 기록이 없어요.</td></tr>`;
+  const expTbl = `<div class="exphead">🧾 현지 지출 내역 <span style="font-size:12px;color:var(--muted)">(${won(expSum)})</span></div><table class="exptbl"><tbody>${expRows}</tbody></table>`;
+  return bar + fixed + form + expTbl;
 }
 function startIndex(){
   const h = (location.hash||"").replace("#d","");
@@ -377,6 +423,16 @@ document.getElementById("day").addEventListener("click", e=>{
   if(rc){ const done=store.get("jeju-resv")||{}, k=rc.dataset.k; if(done[k]) delete done[k]; else done[k]=true; store.set("jeju-resv",done); const y=window.scrollY; renderDay(cur); window.scrollTo({top:y}); return; }
   const ch = e.target.closest(".chk");
   if(ch){ const done=store.get("jeju-prep")||{}, k=ch.dataset.k; if(done[k]) delete done[k]; else done[k]=true; store.set("jeju-prep",done); const y=window.scrollY; renderDay(cur); window.scrollTo({top:y}); return; }
+  const ea = e.target.closest(".expadd");
+  if(ea){
+    const cat=document.getElementById("exp-cat").value, name=document.getElementById("exp-name").value.trim();
+    const amt=parseInt((document.getElementById("exp-amt").value||"").replace(/[^0-9]/g,""),10);
+    if(!amt){ document.getElementById("exp-amt").focus(); return; }
+    const exp=store.get("guam-exp")||[]; exp.push({cat,name,amt,ts:Date.now()}); store.set("guam-exp",exp);
+    renderDay(cur); return;
+  }
+  const ed = e.target.closest(".expdel");
+  if(ed){ const exp=store.get("guam-exp")||[]; exp.splice(+ed.dataset.i,1); store.set("guam-exp",exp); const y=window.scrollY; renderDay(cur); window.scrollTo({top:y}); return; }
   const v = e.target.closest(".view");
   if(v){ view = v.dataset.v; store.set("jeju-view", view); renderDay(cur); return; }
   if(e.target.closest("a")) return; // 카드 안 링크(지도·후기)는 그대로
